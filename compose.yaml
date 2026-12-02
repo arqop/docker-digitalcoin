@@ -1,10 +1,24 @@
+secrets:
+  digitalcoin_rpc_user:
+    environment: DIGITALCOIN_RPC_USER
+  digitalcoin_rpc_password:
+    environment: DIGITALCOIN_RPC_PASSWORD
+
 services:
   digitalcoin:
-    image: ghcr.io/arqop/digitalcoin:v28.4.1
+    image: ghcr.io/arqop/digitalcoin:v28.4.1-arqop1
     platform: linux/amd64
     restart: unless-stopped
     stop_grace_period: 2m
     user: "10001:10001"
+    environment:
+      RPC_DAEMON: /usr/local/bin/digitalcoind
+      RPC_CONF_FILE: /home/digitalcoin/.digitalcoin/digitalcoin.conf
+    secrets:
+      - source: digitalcoin_rpc_user
+        target: rpc_user
+      - source: digitalcoin_rpc_password
+        target: rpc_password
     ports:
       - "7999:7999/tcp"
     volumes:
@@ -17,3 +31,13 @@ services:
       start_period: 2m
     logging:
       driver: local
+    networks:
+      digitalcoin_rpc_backend:
+        ipv4_address: 10.240.15.2
+
+networks:
+  digitalcoin_rpc_backend:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: "10.240.15.0/24"

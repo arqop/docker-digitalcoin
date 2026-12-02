@@ -5,15 +5,15 @@ Packages Digitalcoin Core v28.4.1 from the maintained [getlynx/Lynx](https://git
 - Upstream: https://github.com/getlynx/Lynx
 - ARQOP upstream fork: https://github.com/arqop/Lynx
 - Image recipe: https://github.com/arqop/docker-digitalcoin
-- Image: `ghcr.io/arqop/digitalcoin:v28.4.1`
+- Image: `ghcr.io/arqop/digitalcoin:v28.4.1-arqop1`
 - P2P: TCP 7999; RPC 7998 remains unpublished
 - Data directory: `/home/digitalcoin/.digitalcoin`
 
 ## Build on Elias
 
 ```sh
-docker build --platform linux/amd64 -t ghcr.io/arqop/digitalcoin:v28.4.1 .
-docker run --rm ghcr.io/arqop/digitalcoin:v28.4.1 -version
+docker build --platform linux/amd64 -t ghcr.io/arqop/digitalcoin:v28.4.1-arqop1 .
+docker run --rm ghcr.io/arqop/digitalcoin:v28.4.1-arqop1 -version
 ```
 
 Push tag `v28.4.1` to publish the versioned image and `latest` to GHCR.
@@ -25,3 +25,7 @@ Do not treat this as a drop-in binary or datadir replacement for Digitalcoin Cor
 The image contains no wallet, node data, or credentials. Publish only P2P TCP 7999; keep RPC private.
 
 The Docker recipe is MIT licensed. The upstream license notice is in `licenses/upstream-COPYING`.
+
+## RPC credentials and access
+
+The daemon reads unique `DIGITALCOIN_RPC_USER` and `DIGITALCOIN_RPC_PASSWORD` values from the parent `/mnt/disk6/arqop/.env` through read-only Compose secrets. Its entrypoint applies them to `/home/digitalcoin/.digitalcoin/digitalcoin.conf` at startup and keeps that file at mode 0600. RPC is restricted to loopback and the dedicated `10.240.15.0/24` backend network; RPC is not published on the host. P2P remains published on the coin's existing port. To rotate credentials, update those two values in the root `.env` and recreate `digitalcoin` with `docker compose up -d digitalcoin` from `/mnt/disk6/arqop`; a plain container restart does not refresh Compose secrets.

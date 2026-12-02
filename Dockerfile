@@ -37,9 +37,10 @@ COPY licenses/upstream-COPYING /usr/share/doc/digitalcoin/upstream-COPYING
 RUN digitalcoind -version && digitalcoin-cli -version
 ENV HOME=/home/digitalcoin
 WORKDIR /home/digitalcoin
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 USER 10001:10001
 VOLUME ["/home/digitalcoin/.digitalcoin"]
 EXPOSE 7999
 HEALTHCHECK --interval=30s --timeout=10s --start-period=2m --retries=3 CMD digitalcoin-cli -datadir=/home/digitalcoin/.digitalcoin getblockcount >/dev/null || exit 1
-ENTRYPOINT ["digitalcoind"]
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["-datadir=/home/digitalcoin/.digitalcoin", "-daemon=0", "-printtoconsole", "-bind=0.0.0.0", "-port=7999"]
