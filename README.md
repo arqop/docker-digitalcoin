@@ -1,5 +1,7 @@
 # ARQOP Digitalcoin image
 
+[![Image build](https://github.com/arqop/docker-digitalcoin/actions/workflows/publish.yml/badge.svg)](https://github.com/arqop/docker-digitalcoin/actions/workflows/publish.yml)
+
 Packages Digitalcoin Core v28.4.1 from the maintained [getlynx/Lynx](https://github.com/getlynx/Lynx) release. The Debian 13 AMD64 CLI archive is pinned by SHA-256 in the Dockerfile. The daemon runs directly as UID/GID `10001:10001`, with home `/home/digitalcoin`.
 
 - Upstream: https://github.com/getlynx/Lynx
